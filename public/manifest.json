@@ -1,0 +1,14 @@
+{
+  "name": "Story Weaver",
+  "description": "Story Weaver is a Base Mini App built with Zara.",
+  "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
+  "external_url": "https://bef53681-01a3-4bd4-a254-771ac372550c.vercel.app",
+  "properties": {
+    "app": {
+      "name": "Story Weaver",
+      "description": "Story Weaver is a Base Mini App built with Zara.",
+      "url": "https://bef53681-01a3-4bd4-a254-771ac372550c.vercel.app",
+      "icon": "https://0co.to/images/zara-2.png"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "Story Weaver",
+    "subtitle": "Built with Zara",
+    "description": "Story Weaver is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://bef5368101a34bd4a254771ac372550c-kuvn.vercel.app",
+    "splashImageUrl": "https://bef5368101a34bd4a254771ac372550c-kuvn.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://bef5368101a34bd4a254771ac372550c-kuvn.vercel.app/image.png",
+    "tagline": "Story Weaver",
+    "screenshotUrls": [
+      "https://bef5368101a34bd4a254771ac372550c-kuvn.vercel.app/screenshot.png",
+      "https://bef5368101a34bd4a254771ac372550c-kuvn.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://bef5368101a34bd4a254771ac372550c-kuvn.vercel.app/api/webhook"
+  }
+}
