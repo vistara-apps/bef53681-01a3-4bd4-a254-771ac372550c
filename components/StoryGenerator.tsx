@@ -34,49 +34,75 @@ export function StoryGenerator({ onBack, credits, onCreditsChange }: StoryGenera
 
   const handleGenerateStory = async () => {
     if (credits < 1) return;
-    
+
     setIsGenerating(true);
-    onCreditsChange(credits - 1);
 
-    // Simulate AI story generation
-    setTimeout(() => {
+    try {
+      // Generate story using real API
+      const response = await fetch('/api/stories/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt,
+          style: selectedStyle,
+          userId: 'temp-user-id', // In a real app, this would come from user authentication
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to generate story');
+      }
+
       const story: GeneratedStory = {
-        id: Date.now().toString(),
-        title: 'The Candy Kingdom Quest',
-        content: `Sir Sweetworth stood at the edge of the Candy Kingdom, his armor gleaming like spun sugar in the morning light. Before him loomed the Gumdrop Mountains, where the terrible Licorice Dragon was said to dwell.
-
-The kingdom's candy citizens had been living in fear ever since the dragon began stealing their precious sugar crystals. As the kingdom's bravest knight, Sir Sweetworth knew it was his duty to face this sweet menace.
-
-He checked his equipment: his Peppermint Sword, his Chocolate Shield, and a bag of magical Popping Rocks that could create distractions. The path ahead split into three directions...`,
+        id: data.story.id,
+        title: data.story.title,
+        content: data.story.content,
         style: selectedStyle,
-        choices: [
-          'Take the Marshmallow Path through the soft, bouncy terrain',
-          'Climb the Rock Candy Cliffs for a strategic advantage',
-          'Enter the Dark Chocolate Caves for a stealthy approach'
-        ],
-        createdAt: new Date(),
+        choices: data.story.choices,
+        createdAt: new Date(data.story.createdAt),
       };
-      
+
       setGeneratedStory(story);
+      onCreditsChange(data.remainingCredits);
+    } catch (error) {
+      console.error('Error generating story:', error);
+      alert('Failed to generate story. Please try again.');
+    } finally {
       setIsGenerating(false);
-    }, 3000);
+    }
   };
 
-  const handleExportStory = () => {
+  const handleExportStory = async () => {
     if (!generatedStory) return;
-    
-    // Create a simple text export
-    const storyText = `${generatedStory.title}\n\n${generatedStory.content}\n\nChoices:\n${generatedStory.choices.map((choice, i) => `${i + 1}. ${choice}`).join('\n')}`;
-    
-    const blob = new Blob([storyText], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${generatedStory.title.replace(/\s+/g, '_')}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+
+    try {
+      // Export story as PDF using real API
+      const response = await fetch(`/api/stories/${generatedStory.id}/export`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          format: 'pdf',
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to export story');
+      }
+
+      // Open PDF in new tab
+      window.open(data.assetUrl, '_blank');
+    } catch (error) {
+      console.error('Error exporting story:', error);
+      alert('Failed to export story. Please try again.');
+    }
   };
 
   const handleShareStory = async () => {

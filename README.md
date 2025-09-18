@@ -1,118 +1,156 @@
-# Story Weaver - AI-Powered Adventure Stories
+# Story Weaver
 
-A Base Mini App that generates interactive choose-your-own-adventure stories using AI, built with Next.js 15 and MiniKit.
+A Next.js-based Telegram bot mini-app that generates interactive choose-your-own-adventure stories using AI.
 
 ## Features
 
-- 🎭 **AI Story Generation**: Transform prompts into engaging adventure stories
-- 🎨 **Style Customization**: Choose from Fantasy, Sci-Fi, Mystery, and Comedy styles
-- 💬 **Chat Interface**: Natural conversation flow for story creation
-- 💰 **Credit System**: Micro-transaction model for story generation
-- 📱 **Mobile-First**: Optimized for mobile devices and Base App
-- 🔗 **Digital Assets**: Export and share stories as digital assets
+- **AI-Powered Story Generation**: Uses OpenAI GPT-4 to create engaging stories from user prompts
+- **Style Customization**: Choose from Fantasy, Sci-Fi, Mystery, and Comedy styles
+- **Digital Asset Packaging**: Export stories as PDF files stored on AWS S3
+- **Credit System**: Micro-transaction based monetization with tiered pricing
+- **Production Ready**: Full backend with database, API routes, and error handling
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 with App Router
-- **Blockchain**: Base network via MiniKit
-- **Styling**: Tailwind CSS with custom design system
-- **AI**: OpenAI API for story generation
-- **TypeScript**: Full type safety throughout
+- **Frontend**: Next.js 15, React, TypeScript, Tailwind CSS
+- **Backend**: Next.js API Routes
+- **Database**: PostgreSQL with Prisma ORM
+- **AI**: OpenAI GPT-4
+- **Payments**: Stripe
+- **Storage**: AWS S3
+- **Deployment**: Vercel-ready
 
-## Getting Started
+## Setup Instructions
 
-1. **Clone and install dependencies**:
-```bash
-git clone <repository-url>
-cd story-weaver-miniapp
-npm install
-```
+### 1. Environment Variables
 
-2. **Set up environment variables**:
+Copy `.env.example` to `.env.local` and fill in your credentials:
+
 ```bash
 cp .env.example .env.local
 ```
 
-Fill in your API keys:
-- `NEXT_PUBLIC_MINIKIT_API_KEY`: Your MiniKit API key
-- `NEXT_PUBLIC_ONCHAINKIT_API_KEY`: Your OnchainKit API key  
+Required environment variables:
+- `DATABASE_URL`: PostgreSQL connection string
 - `OPENAI_API_KEY`: Your OpenAI API key
+- `STRIPE_SECRET_KEY`: Stripe secret key
+- `STRIPE_PUBLISHABLE_KEY`: Stripe publishable key
+- `AWS_ACCESS_KEY_ID`: AWS access key
+- `AWS_SECRET_ACCESS_KEY`: AWS secret key
+- `AWS_S3_BUCKET_NAME`: S3 bucket name
+- `AWS_REGION`: AWS region
 
-3. **Run the development server**:
+### 2. Database Setup
+
 ```bash
+# Install dependencies
+npm install
+
+# Generate Prisma client
+npx prisma generate
+
+# Push database schema (requires running PostgreSQL)
+npx prisma db push
+
+# Optional: View database in browser
+npx prisma studio
+```
+
+### 3. Development
+
+```bash
+# Start development server
 npm run dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
 ```
 
-4. **Open in browser**:
-Navigate to `http://localhost:3000`
+## API Documentation
 
-## Project Structure
-
+### Story Generation
 ```
-├── app/                    # Next.js App Router
-│   ├── layout.tsx         # Root layout with providers
-│   ├── page.tsx           # Main application page
-│   ├── providers.tsx      # MiniKit provider setup
-│   └── globals.css        # Global styles
-├── components/            # React components
-│   ├── AppShell.tsx       # Main app container
-│   ├── AgentChat.tsx      # Chat interface
-│   ├── StoryGenerator.tsx # Story creation flow
-│   ├── StoryCard.tsx      # Story display component
-│   └── CreditBalanceDisplay.tsx # Credit management
-├── lib/                   # Utilities and types
-│   ├── utils.ts           # Helper functions
-│   ├── types.ts           # TypeScript interfaces
-│   └── constants.ts       # App constants
-└── public/                # Static assets
+POST /api/stories/generate
+Content-Type: application/json
+
+{
+  "prompt": "A knight fights a dragon",
+  "style": "fantasy",
+  "userId": "user-123"
+}
 ```
 
-## Key Components
+### User Management
+```
+POST /api/users
+Content-Type: application/json
 
-### AgentChat
-- Interactive chat interface for story prompts
-- Real-time message handling
-- Integration with story generation flow
+{
+  "telegramId": "123456789"
+}
+```
 
-### StoryGenerator  
-- Style selection (Fantasy, Sci-Fi, Mystery, Comedy)
-- AI-powered story creation
-- Choice generation for interactive elements
+### Payment Sessions
+```
+POST /api/payments/create-session
+Content-Type: application/json
 
-### CreditBalanceDisplay
-- Credit balance tracking
-- Purchase flow integration
-- Micro-transaction support
+{
+  "userId": "user-123",
+  "packageId": "credits-50"
+}
+```
 
-## Design System
+### Story Export
+```
+POST /api/stories/{id}/export
+Content-Type: application/json
 
-The app uses a cohesive design system with:
-- **Colors**: Blue gradient theme matching Base branding
-- **Typography**: Clean, readable fonts optimized for mobile
-- **Components**: Reusable UI components with consistent styling
-- **Motion**: Smooth transitions and loading states
+{
+  "format": "pdf"
+}
+```
 
 ## Business Model
 
-- **Free Tier**: 5 credits to start
-- **Micro-transactions**: Purchase additional credits
-- **Pricing Tiers**: 
-  - 5 credits: $2.99
-  - 20 credits: $9.99 (17% savings)
-  - 50 credits: $19.99 (33% savings)
+- **Free Tier**: 5 credits for basic features
+- **Paid Tiers**:
+  - 25 credits: $4.99
+  - 100 credits: $14.99
+  - 500 credits: $59.99
+
+Each story generation costs 1 credit.
 
 ## Deployment
 
-The app is designed to be deployed as a Base Mini App:
+This app is optimized for Vercel deployment:
 
-1. **Build the application**:
-```bash
-npm run build
+1. Connect your GitHub repository to Vercel
+2. Add environment variables in Vercel dashboard
+3. Set up PostgreSQL database (e.g., Vercel Postgres or Railway)
+4. Configure AWS S3 bucket and Stripe webhook endpoints
+5. Deploy!
+
+## Architecture
+
 ```
-
-2. **Deploy to your hosting platform**
-3. **Configure your Mini App manifest**
-4. **Submit to Base App directory**
+├── app/                    # Next.js app directory
+│   ├── api/               # API routes
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx          # Main page
+├── components/            # React components
+├── lib/                  # Utility libraries
+│   ├── db.ts            # Database connection
+│   ├── openai.ts        # AI integration
+│   ├── stripe.ts        # Payment processing
+│   ├── storage.ts       # File storage
+│   └── pdf-generator.ts # PDF generation
+├── prisma/               # Database schema
+└── public/              # Static assets
+```
 
 ## Contributing
 
@@ -124,4 +162,5 @@ npm run build
 
 ## License
 
-MIT License - see LICENSE file for details
+MIT License - see LICENSE file for details.
+
